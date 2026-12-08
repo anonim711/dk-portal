@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Официальный информационный портал</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="icon.png" />
+</head>
+<body>
+  <header class="top-banner">
+    <div class="top-banner-orb"></div>
+    <div class="container banner-content">
+      <div class="brand-block">
+        <div class="emblem-placeholder">
+          <img src="icon.png" alt="Эмблема" class="emblem-img" />
+        </div>
+        <div>
+          <h1 class="brand-title" id="orgTitle">Наименование учреждения</h1>
+          <p class="brand-subtitle" id="orgSubtitle">Официальный информационный портал</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container nav-wrapper">
+    <nav class="navbar" aria-label="Навигация">
+      <div class="nav-links" id="navLinks">
+        <button class="nav-tab active" data-tab="home" type="button">Главная</button>
+        <button class="nav-tab" data-tab="about" type="button">О нас</button>
+        <button class="nav-tab" data-tab="poster" type="button">Афиша</button>
+        <button class="nav-tab" data-tab="contacts" type="button">Контакты</button>
+      </div>
+
+      <div class="nav-tools">
+        <button class="auth-btn" id="authOpenBtn" type="button">Войти</button>
+        <button class="tool-btn" id="themeToggle" aria-label="Тема" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="tool-btn" id="searchToggle" aria-label="Поиск" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="search-panel" id="searchPanel">
+      <input
+        type="text"
+        class="search-input"
+        id="quickSearchInput"
+        placeholder="Поиск..."
+      />
+      <button class="btn-ghost" id="closeSearchBtn" type="button">Закрыть</button>
+    </div>
+  </div>
+
+  <div class="container portal-layout">
+    <aside class="side-panel" aria-label="Дополнительные разделы">
+      <div class="side-panel-title">Разделы</div>
+      <div class="side-nav-list">
+        <button class="nav-tab side-tab" data-tab="documents" type="button">Документы</button>
+        <button class="nav-tab side-tab" data-tab="archives" type="button">Архивы</button>
+        <button class="nav-tab side-tab" data-tab="structure" type="button">Структура</button>
+      </div>
+
+      <div class="side-banners" id="sideBannersContainer"></div>
+    </aside>
+
+    <main class="portal-main">
+      <section class="view-section active" id="tab-home">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Главная</h2>
+            <p class="section-caption">Основные разделы</p>
+          </div>
+        </div>
+
+        <div class="grid-3 mb-24">
+          <div class="smart-card">
+            <div class="card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <h3 class="card-title">Афиша</h3>
+            <p class="card-text">Расписание мероприятий и концертов.</p>
+            <button class="btn-ghost" data-go="poster" type="button">Открыть →</button>
+          </div>
+
+          <div class="smart-card">
+            <div class="card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </div>
+            <h3 class="card-title">Документы</h3>
+            <p class="card-text">Уставные и нормативные материалы.</p>
+            <button class="btn-ghost" data-go="documents" type="button">Открыть →</button>
+          </div>
+
+          <div class="smart-card">
+            <div class="card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">Архивы</h3>
+            <p class="card-text">Материалы прошедших лет.</p>
+            <button class="btn-ghost" data-go="archives" type="button">Открыть →</button>
+          </div>
+        </div>
+
+        <div id="homeNewsContainer"></div>
+      </section>
+
+      <section class="view-section" id="tab-about">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">О нас</h2>
+            <p class="section-caption">Деятельность и направления</p>
+          </div>
+        </div>
+        <div id="aboutContainer"></div>
+      </section>
+
+      <section class="view-section" id="tab-poster">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Афиша</h2>
+            <p class="section-caption">Предстоящие события</p>
+          </div>
+        </div>
+        <div id="posterContainer"></div>
+      </section>
+
+      <section class="view-section" id="tab-documents">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Документы</h2>
+            <p class="section-caption">Нормативные и отчётные файлы</p>
+          </div>
+        </div>
+        <div id="documentsContainer"></div>
+      </section>
+
+      <section class="view-section" id="tab-archives">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Архивы</h2>
+            <p class="section-caption">Хроника и материалы прошлых лет</p>
+          </div>
+        </div>
+        <div id="archivesContainer"></div>
+      </section>
+
+      <section class="view-section" id="tab-structure">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Структура</h2>
+            <p class="section-caption">Руководство и подразделения</p>
+          </div>
+        </div>
+        <div id="structureContainer"></div>
+      </section>
+
+      <section class="view-section" id="tab-contacts">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Контакты</h2>
+            <p class="section-caption">Связь и график работы</p>
+          </div>
+        </div>
+        <div id="contactsContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Аккаунт</h2>
+        <button class="tool-btn" id="authCloseBtn" aria-label="Закрыть" type="button">✕</button>
+      </div>
+
+      <div id="loggedInView" style="display: none;">
+        <div class="user-profile-bar mb-16">
+          <p class="card-text">
+            <strong id="currentUserLabel"></strong> · <span id="currentUserRole"></span>
+          </p>
+          <button type="button" class="btn-ghost" id="logoutBtn">Выйти</button>
+        </div>
+
+        <form id="quickPostForm" class="auth-form">
+          <div class="form-group">
+            <label for="postSection">Раздел</label>
+            <select id="postSection" class="form-input">
+              <option value="news">Главная</option>
+              <option value="about">О нас</option>
+              <option value="posters">Афиша</option>
+              <option value="documents">Документы</option>
+              <option value="archives">Архивы</option>
+              <option value="structure">Структура</option>
+              <option value="contacts">Контакты</option>
+              <option value="ads">Реклама (боковая панель)</option>
+            </select>
+          </div>
+
+          <div class="section-fields" data-section="news">
+            <div class="form-group">
+              <label for="newsTitle">Заголовок</label>
+              <input type="text" id="newsTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="newsText">Текст</label>
+              <textarea id="newsText" class="form-input" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="section-fields" data-section="about" style="display: none;">
+            <div class="form-group">
+              <label for="aboutSummary">Описание</label>
+              <textarea id="aboutSummary" class="form-input" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="aboutHighlights">Направления (каждое с новой строки)</label>
+              <textarea id="aboutHighlights" class="form-input" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="section-fields" data-section="posters" style="display: none;">
+            <div class="form-group">
+              <label for="posterTitle">Заголовок</label>
+              <input type="text" id="posterTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="posterMeta">Дата, время, возраст</label>
+              <input type="text" id="posterMeta" class="form-input" placeholder="15.12.2026 · 18:00 · 6+" />
+            </div>
+            <div class="form-group">
+              <label for="posterDesc">Описание</label>
+              <textarea id="posterDesc" class="form-input" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="section-fields" data-section="documents" style="display: none;">
+            <div class="form-group">
+              <label for="docTitle">Название документа</label>
+              <input type="text" id="docTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="docMeta">Формат, размер, дата</label>
+              <input type="text" id="docMeta" class="form-input" placeholder="PDF · 1.2 МБ · 01.12.2026" />
+            </div>
+            <div class="form-group">
+              <label for="docUrl">Ссылка</label>
+              <input type="text" id="docUrl" class="form-input" placeholder="#" />
+            </div>
+          </div>
+
+          <div class="section-fields" data-section="archives" style="display: none;">
+            <div class="form-group">
+              <label for="archYear">Год</label>
+              <input type="text" id="archYear" class="form-input" placeholder="2025" />
+            </div>
+            <div class="form-group">
+              <label for="archTitle">Заголовок</label>
+              <input type="text" id="archTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="archSummary">Описание</label>
+              <textarea id="archSummary" class="form-input" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div class="section-fields" data-section="structure" style="display: none;">
+            <div class="form-group">
+              <label for="structDept">Подразделение</label>
+              <input type="text" id="structDept" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="structHead">ФИО руководителя</label>
+              <input type="text" id="structHead" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="structRole">Должность</label>
+              <input type="text" id="structRole" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="structSchedule">График</label>
+              <input type="text" id="structSchedule" class="form-input" />
+            </div>
+          </div>
+
+          <div class="section-fields" data-section="contacts" style="display: none;">
+            <div class="form-group">
+              <label for="contactAddress">Адрес</label>
+              <input type="text" id="contactAddress" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="contactPhone">Телефон</label>
+              <input type="text" id="contactPhone" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="contactEmail">E-mail</label>
+              <input type="text" id="contactEmail" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="contactSchedule">График работы</label>
+              <input type="text" id="contactSchedule" class="form-input" />
+            </div>
+          </div>
+
+          <div class="section-fields" data-section="ads" style="display: none;">
+            <div class="form-group">
+              <label for="adSlot">Ячейка</label>
+              <select id="adSlot" class="form-input">
+                <option value="0">Ячейка 1 (верхняя)</option>
+                <option value="1">Ячейка 2 (нижняя)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adTitle">Заголовок / партнёр</label>
+              <input type="text" id="adTitle" class="form-input" placeholder="Например: Пушкинская карта" />
+            </div>
+            <div class="form-group">
+              <label for="adText">Текст объявления</label>
+              <textarea id="adText" class="form-input" rows="2" placeholder="Короткое описание или акция"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="adUrl">Ссылка (необязательно)</label>
+              <input type="text" id="adUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="submit" class="btn-primary">Добавить</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="authFormsView">
+        <div class="auth-switch mb-16">
+          <button type="button" class="auth-mode-btn active" id="tabLoginBtn">Вход</button>
+          <button type="button" class="auth-mode-btn" id="tabRegisterBtn">Регистрация</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label for="loginInput">Логин</label>
+            <input type="text" id="loginInput" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Пароль</label>
+            <input type="password" id="loginPassword" class="form-input" required />
+          </div>
+          <p class="form-error" id="authError"></p>
+          <button type="submit" class="btn-primary w-full">Войти</button>
+        </form>
+
+        <form id="registerForm" class="auth-form" style="display: none;">
+          <div class="form-group">
+            <label for="regName">Имя</label>
+            <input type="text" id="regName" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="regLogin">Логин</label>
+            <input type="text" id="regLogin" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Пароль</label>
+            <input type="password" id="regPassword" class="form-input" minlength="3" required />
+          </div>
+          <p class="form-error" id="regError"></p>
+          <button type="submit" class="btn-primary w-full">Зарегистрироваться</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Официальный информационный портал</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
