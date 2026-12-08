@@ -35,10 +35,14 @@ const submitPostBtn = quickPostForm.querySelector('button[type="submit"]');
 
 let uploadedMediaData = {
   newsImage: '',
-  posterImage: ''
+  aboutImage: '',
+  posterImage: '',
+  structImage: '',
+  contactImage: '',
+  adImage: ''
 };
 
-let editingTarget = null; // { collectionKey, itemId, source, existingItem }
+let editingTarget = null;
 
 function isAdminUser() {
   const session = getSession();
@@ -202,7 +206,11 @@ function bindImageFileInput(inputId, stateKey) {
 }
 
 bindImageFileInput('newsImageFile', 'newsImage');
+bindImageFileInput('aboutImageFile', 'aboutImage');
 bindImageFileInput('posterImageFile', 'posterImage');
+bindImageFileInput('structImageFile', 'structImage');
+bindImageFileInput('contactImageFile', 'contactImage');
+bindImageFileInput('adImageFile', 'adImage');
 
 function renderVideoEmbed(rawUrl = '') {
   const url = String(rawUrl).trim();
@@ -246,12 +254,16 @@ function renderVideoEmbed(rawUrl = '') {
   return `<p class="card-text mt-6"><a href="${escapeHtml(url)}" target="_blank" rel="noopener">Смотреть видео по ссылке ↗</a></p>`;
 }
 
-function renderCardMedia(item) {
-  const imgSrc = item.image && isSafeUrl(item.image) ? item.image.trim() : '';
+// options: { allowImage: true, allowVideo: true }
+function renderCardMedia(item, options = { allowImage: true, allowVideo: true }) {
+  const allowImage = options.allowImage !== false;
+  const allowVideo = options.allowVideo !== false;
+
+  const imgSrc = allowImage && item.image && isSafeUrl(item.image) ? item.image.trim() : '';
   const imgHtml = imgSrc
     ? `<img class="card-media-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title || '')}" loading="lazy" />`
     : '';
-  const videoHtml = item.video ? renderVideoEmbed(item.video) : '';
+  const videoHtml = allowVideo && item.video ? renderVideoEmbed(item.video) : '';
   return imgHtml + videoHtml;
 }
 
@@ -281,7 +293,14 @@ function renderAdminCardControls(collectionKey, item) {
 
 function resetEditMode() {
   editingTarget = null;
-  uploadedMediaData = { newsImage: '', posterImage: '' };
+  uploadedMediaData = {
+    newsImage: '',
+    aboutImage: '',
+    posterImage: '',
+    structImage: '',
+    contactImage: '',
+    adImage: ''
+  };
   postSectionSelect.disabled = false;
   if (submitPostBtn) submitPostBtn.textContent = 'Добавить';
 }
@@ -310,19 +329,15 @@ function startEditItem(collectionKey, itemId, source) {
   if (collectionKey === 'news') {
     document.getElementById('newsTitle').value = item.title || '';
     document.getElementById('newsText').value = item.text || '';
-    const imgUrlInput = document.getElementById('newsImageUrl');
-    const vidUrlInput = document.getElementById('newsVideoUrl');
-    if (imgUrlInput) imgUrlInput.value = item.image || '';
-    if (vidUrlInput) vidUrlInput.value = item.video || '';
+    if (document.getElementById('newsImageUrl')) document.getElementById('newsImageUrl').value = item.image || '';
+    if (document.getElementById('newsVideoUrl')) document.getElementById('newsVideoUrl').value = item.video || '';
   } else if (collectionKey === 'posters') {
     document.getElementById('posterTitle').value = item.title || '';
     const meta = [item.date, item.time, item.age].filter(Boolean).join(' · ');
     document.getElementById('posterMeta').value = meta;
     document.getElementById('posterDesc').value = item.description || '';
-    const imgUrlInput = document.getElementById('posterImageUrl');
-    const vidUrlInput = document.getElementById('posterVideoUrl');
-    if (imgUrlInput) imgUrlInput.value = item.image || '';
-    if (vidUrlInput) vidUrlInput.value = item.video || '';
+    if (document.getElementById('posterImageUrl')) document.getElementById('posterImageUrl').value = item.image || '';
+    if (document.getElementById('posterVideoUrl')) document.getElementById('posterVideoUrl').value = item.video || '';
   } else if (collectionKey === 'documents') {
     document.getElementById('docTitle').value = item.title || '';
     const meta = [item.format, item.size, item.date].filter(Boolean).join(' · ');
@@ -337,6 +352,8 @@ function startEditItem(collectionKey, itemId, source) {
     document.getElementById('structHead').value = item.head || '';
     document.getElementById('structRole').value = item.role || '';
     document.getElementById('structSchedule').value = item.schedule || '';
+    if (document.getElementById('structImageUrl')) document.getElementById('structImageUrl').value = item.image || '';
+    if (document.getElementById('structVideoUrl')) document.getElementById('structVideoUrl').value = item.video || '';
   }
 
   openAuthModal(true);
@@ -367,6 +384,8 @@ function startEditAdSlot(slotIndex) {
   document.getElementById('adTitle').value = item.title || '';
   document.getElementById('adText').value = item.text || '';
   document.getElementById('adUrl').value = item.url || '';
+  if (document.getElementById('adImageUrl')) document.getElementById('adImageUrl').value = item.image || '';
+  if (document.getElementById('adVideoUrl')) document.getElementById('adVideoUrl').value = item.video || '';
 
   openAuthModal(true);
 }
@@ -406,7 +425,7 @@ function syncSectionFields() {
   sectionFieldBlocks.forEach((block) => {
     const isMatch = block.dataset.section === selected;
     block.style.display = isMatch ? 'block' : 'none';
-    block.querySelectorAll('input, textarea').forEach((el) => {
+    block.querySelectorAll('input, textarea, select').forEach((el) => {
       el.required = isMatch && requiredIds.has(el.id);
     });
   });
@@ -576,16 +595,21 @@ quickPostForm.addEventListener('submit', (e) => {
     const dateVal = editingTarget?.existingItem?.date || today;
     saved = upsertCollectionItem('news', { title, date: dateVal, text, image, video }, 'home');
   } else if (section === 'about') {
+    const prevAbout = getCustomPosts().about || SITE_DATA.about || {};
     const summary = document.getElementById('aboutSummary').value.trim();
     const highlights = document
       .getElementById('aboutHighlights')
       .value.split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
+    const imgUrl = document.getElementById('aboutImageUrl')?.value.trim();
+    const image = uploadedMediaData.aboutImage || (imgUrl !== undefined ? imgUrl : (prevAbout.image || ''));
+    const videoInput = document.getElementById('aboutVideoUrl')?.value.trim();
+    const video = videoInput !== undefined ? videoInput : (prevAbout.video || '');
     if (!summary) return;
     saved = saveCustomContent((d) => ({
       ...d,
-      about: { summary, highlights }
+      about: { summary, highlights, image, video }
     }));
     if (saved) switchTab('about');
   } else if (section === 'posters') {
@@ -622,15 +646,21 @@ quickPostForm.addEventListener('submit', (e) => {
     const head = document.getElementById('structHead').value.trim();
     const role = document.getElementById('structRole').value.trim();
     const schedule = document.getElementById('structSchedule').value.trim();
+    const imgUrl = document.getElementById('structImageUrl')?.value.trim() || '';
+    const image = uploadedMediaData.structImage || imgUrl;
+    const video = document.getElementById('structVideoUrl')?.value.trim() || '';
     if (!head) return;
-    saved = upsertCollectionItem('structure', { department, head, role, schedule }, 'structure');
+    saved = upsertCollectionItem('structure', { department, head, role, schedule, image, video }, 'structure');
   } else if (section === 'contacts') {
     const prev = getCustomPosts().contacts || {};
+    const imgUrl = document.getElementById('contactImageUrl')?.value.trim();
+    const image = uploadedMediaData.contactImage || (imgUrl !== undefined ? imgUrl : (prev.image || ''));
     const contacts = {
       address: document.getElementById('contactAddress').value.trim() || prev.address || '',
       phone: document.getElementById('contactPhone').value.trim() || prev.phone || '',
       email: document.getElementById('contactEmail').value.trim() || prev.email || '',
-      schedule: document.getElementById('contactSchedule').value.trim() || prev.schedule || ''
+      schedule: document.getElementById('contactSchedule').value.trim() || prev.schedule || '',
+      image
     };
     saved = saveCustomContent((d) => ({ ...d, contacts }));
     if (saved) switchTab('contacts');
@@ -639,10 +669,13 @@ quickPostForm.addEventListener('submit', (e) => {
     const title = document.getElementById('adTitle').value.trim();
     const text = document.getElementById('adText').value.trim();
     const url = document.getElementById('adUrl').value.trim();
-    if (!title && !text) return;
+    const imgUrl = document.getElementById('adImageUrl')?.value.trim() || '';
+    const image = uploadedMediaData.adImage || imgUrl;
+    const video = document.getElementById('adVideoUrl')?.value.trim() || '';
+    if (!title && !text && !image && !video) return;
     saved = saveCustomContent((d) => {
       const ads = Array.isArray(d.ads) ? [...d.ads] : [{}, {}];
-      ads[idx] = { title, text, url };
+      ads[idx] = { title, text, url, image, video };
       return { ...d, ads };
     });
   }
@@ -667,21 +700,24 @@ function renderSideBanners(customAds = []) {
     const title = item.title || def.title || '';
     const text = item.text || def.text || '';
     const hasUrl = Boolean(item.url && item.url.trim() && isSafeUrl(item.url.trim()));
+    const hasContent = Boolean(item.title || item.text || item.url || item.image || item.video);
     const adminControls = isAdminUser()
       ? `
         <div class="card-admin-actions ad-admin-actions">
           <button type="button" class="btn-edit-card ad-del-btn" data-edit-ad="${i}">Изменить</button>
-          ${(item.title || item.text || item.url)
+          ${hasContent
             ? `<button type="button" class="btn-delete-card ad-del-btn" data-del-ad="${i}">Удалить</button>`
             : ''}
         </div>
       `
       : '';
+    const mediaHtml = renderCardMedia(item, { allowImage: true, allowVideo: true });
     const content = `
       ${adminControls}
       <span class="ad-slot-tag">${escapeHtml(def.tag)}</span>
       <div class="ad-slot-title">${escapeHtml(title)}</div>
       <p class="ad-slot-text">${escapeHtml(text)}</p>
+      ${mediaHtml}
     `;
     if (hasUrl) {
       return `<a class="ad-slot ad-slot-link" href="${escapeHtml(item.url.trim())}" target="_blank" rel="noopener">${content}</a>`;
@@ -811,7 +847,7 @@ function initPortal() {
             </div>
             <h4 class="card-title">${escapeHtml(item.title)}</h4>
             <p class="card-text">${escapeHtml(item.text)}</p>
-            ${renderCardMedia(item)}
+            ${renderCardMedia(item, { allowImage: true, allowVideo: true })}
           </div>
         `).join('')}
       </div>
@@ -831,6 +867,7 @@ function initPortal() {
             ${points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
           </ul>
         ` : ''}
+        ${renderCardMedia(aboutData, { allowImage: true, allowVideo: true })}
       </div>
     `;
   }
@@ -851,7 +888,7 @@ function initPortal() {
               </div>
               <h3 class="card-title">${escapeHtml(ev.title)}</h3>
               <p class="card-text">${escapeHtml(ev.description)}</p>
-              ${renderCardMedia(ev)}
+              ${renderCardMedia(ev, { allowImage: true, allowVideo: true })}
             </div>
           `;
         }).join('')}
@@ -922,6 +959,7 @@ function initPortal() {
             <h3 class="card-title">${escapeHtml(unit.head || '')}</h3>
             <p class="card-text">${escapeHtml(unit.role || '')}</p>
             ${unit.schedule ? `<p class="card-text mt-6">${escapeHtml(unit.schedule)}</p>` : ''}
+            ${renderCardMedia(unit, { allowImage: true, allowVideo: true })}
           </div>
         `).join('')}
       </div>
@@ -936,6 +974,7 @@ function initPortal() {
         <p class="card-text mt-6"><strong>Телефон:</strong> ${escapeHtml(c.phone || '')}</p>
         <p class="card-text mt-6"><strong>E-mail:</strong> ${escapeHtml(c.email || '')}</p>
         <p class="card-text mt-6"><strong>График работы:</strong> ${escapeHtml(c.schedule || '')}</p>
+        ${renderCardMedia(c, { allowImage: true, allowVideo: false })}
       </div>
       ${createEmptyBlock('Карта')}
     </div>
