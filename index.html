@@ -216,176 +216,213 @@
               <option value="ads">Реклама</option>
             </select>
           </div>
-<!-- Главная (новости): картинка + видео -->
-<div class="section-fields" data-section="news">
-  <div class="form-group">
-    <label for="newsTitle">Заголовок</label>
-    <input type="text" id="newsTitle" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="newsText">Текст</label>
-    <textarea id="newsText" class="form-input" rows="3"></textarea>
-  </div>
-  <div class="form-group">
-    <label for="newsImageFile">Картинка с устройства</label>
-    <input type="file" id="newsImageFile" class="form-input" accept="image/*" />
-  </div>
-  <div class="form-group">
-    <label for="newsImageUrl">Или ссылка на картинку</label>
-    <input type="text" id="newsImageUrl" class="form-input" placeholder="https://..." />
-  </div>
-  <div class="form-group">
-    <label for="newsVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
-    <input type="text" id="newsVideoUrl" class="form-input" placeholder="https://..." />
-  </div>
-</div>
 
-<!-- О нас: картинка + видео -->
-<div class="section-fields" data-section="about">
-  <div class="form-group">
-    <label for="aboutSummary">Описание учреждения</label>
-    <textarea id="aboutSummary" class="form-input" rows="3"></textarea>
-  </div>
-  <div class="form-group">
-    <label for="aboutHighlights">Ключевые пункты (каждый с новой строки)</label>
-    <textarea id="aboutHighlights" class="form-input" rows="3"></textarea>
-  </div>
-  <div class="form-group">
-    <label for="aboutImageFile">Картинка с устройства</label>
-    <input type="file" id="aboutImageFile" class="form-input" accept="image/*" />
-  </div>
-  <div class="form-group">
-    <label for="aboutImageUrl">Или ссылка на картинку</label>
-    <input type="text" id="aboutImageUrl" class="form-input" placeholder="https://..." />
-  </div>
-  <div class="form-group">
-    <label for="aboutVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
-    <input type="text" id="aboutVideoUrl" class="form-input" placeholder="https://..." />
-  </div>
-</div>
+          <!-- Главная (новости): картинка + видео -->
+          <div class="section-fields" data-section="news">
+            <div class="form-group">
+              <label for="newsTitle">Заголовок</label>
+              <input type="text" id="newsTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="newsText">Текст</label>
+              <textarea id="newsText" class="form-input" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="newsImageFile">Картинка с устройства</label>
+              <input type="file" id="newsImageFile" class="form-input" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="newsImageUrl">Или ссылка на картинку</label>
+              <input type="text" id="newsImageUrl" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="newsVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
+              <input type="text" id="newsVideoUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
 
-<!-- Афиша: картинка + видео -->
-<div class="section-fields" data-section="posters">
-  <div class="form-group">
-    <label for="posterTitle">Название события</label>
-    <input type="text" id="posterTitle" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="posterMeta">Дата / время / возраст</label>
-    <input type="text" id="posterMeta" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="posterDesc">Описание</label>
-    <textarea id="posterDesc" class="form-input" rows="3"></textarea>
-  </div>
-  <div class="form-group">
-    <label for="posterImageFile">Картинка с устройства</label>
-    <input type="file" id="posterImageFile" class="form-input" accept="image/*" />
-  </div>
-  <div class="form-group">
-    <label for="posterImageUrl">Или ссылка на картинку</label>
-    <input type="text" id="posterImageUrl" class="form-input" placeholder="https://..." />
-  </div>
-  <div class="form-group">
-    <label for="posterVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
-    <input type="text" id="posterVideoUrl" class="form-input" placeholder="https://..." />
-  </div>
-</div>
+          <!-- О нас: картинка + видео -->
+          <div class="section-fields" data-section="about">
+            <div class="form-group">
+              <label for="aboutSummary">Описание учреждения</label>
+              <textarea id="aboutSummary" class="form-input" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="aboutHighlights">Ключевые пункты (каждый с новой строки)</label>
+              <textarea id="aboutHighlights" class="form-input" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="aboutImageFile">Картинка с устройства</label>
+              <input type="file" id="aboutImageFile" class="form-input" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="aboutImageUrl">Или ссылка на картинку</label>
+              <input type="text" id="aboutImageUrl" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="aboutVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
+              <input type="text" id="aboutVideoUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
 
-<!-- Структура: картинка + видео -->
-<div class="section-fields" data-section="structure">
-  <div class="form-group">
-    <label for="structDept">Подразделение / отдел</label>
-    <input type="text" id="structDept" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="structHead">Руководитель / ФИО</label>
-    <input type="text" id="structHead" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="structRole">Должность / направление</label>
-    <input type="text" id="structRole" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="structSchedule">График / контакты</label>
-    <input type="text" id="structSchedule" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="structImageFile">Картинка с устройства</label>
-    <input type="file" id="structImageFile" class="form-input" accept="image/*" />
-  </div>
-  <div class="form-group">
-    <label for="structImageUrl">Или ссылка на картинку</label>
-    <input type="text" id="structImageUrl" class="form-input" placeholder="https://..." />
-  </div>
-  <div class="form-group">
-    <label for="structVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
-    <input type="text" id="structVideoUrl" class="form-input" placeholder="https://..." />
-  </div>
-</div>
+          <!-- Афиша: картинка + видео -->
+          <div class="section-fields" data-section="posters">
+            <div class="form-group">
+              <label for="posterTitle">Название события</label>
+              <input type="text" id="posterTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="posterMeta">Дата / время / возраст</label>
+              <input type="text" id="posterMeta" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="posterDesc">Описание</label>
+              <textarea id="posterDesc" class="form-input" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="posterImageFile">Афиша / картинка с устройства</label>
+              <input type="file" id="posterImageFile" class="form-input" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="posterImageUrl">Или ссылка на картинку</label>
+              <input type="text" id="posterImageUrl" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="posterVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
+              <input type="text" id="posterVideoUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
 
-<!-- Контакты: только картинка (без видео) -->
-<div class="section-fields" data-section="contacts">
-  <div class="form-group">
-    <label for="contactAddress">Адрес</label>
-    <input type="text" id="contactAddress" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="contactPhone">Телефон</label>
-    <input type="text" id="contactPhone" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="contactEmail">E-mail</label>
-    <input type="text" id="contactEmail" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="contactSchedule">График работы</label>
-    <input type="text" id="contactSchedule" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="contactImageFile">Картинка с устройства (например, схема проезда)</label>
-    <input type="file" id="contactImageFile" class="form-input" accept="image/*" />
-  </div>
-  <div class="form-group">
-    <label for="contactImageUrl">Или ссылка на картинку</label>
-    <input type="text" id="contactImageUrl" class="form-input" placeholder="https://..." />
-  </div>
-</div>
+          <!-- Документы -->
+          <div class="section-fields" data-section="documents">
+            <div class="form-group">
+              <label for="docTitle">Название документа</label>
+              <input type="text" id="docTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="docMeta">Формат / дата</label>
+              <input type="text" id="docMeta" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="docUrl">Ссылка на файл</label>
+              <input type="text" id="docUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
 
-<!-- Реклама: картинка + видео -->
-<div class="section-fields" data-section="ads">
-  <div class="form-group">
-    <label for="adSlot">Слот рекламы</label>
-    <select id="adSlot" class="form-input">
-      <option value="0">Реклама 1</option>
-      <option value="1">Реклама 2</option>
-    </select>
-  </div>
-  <div class="form-group">
-    <label for="adTitle">Заголовок</label>
-    <input type="text" id="adTitle" class="form-input" />
-  </div>
-  <div class="form-group">
-    <label for="adText">Текст</label>
-    <textarea id="adText" class="form-input" rows="2"></textarea>
-  </div>
-  <div class="form-group">
-    <label for="adUrl">Ссылка (необязательно)</label>
-    <input type="text" id="adUrl" class="form-input" placeholder="https://..." />
-  </div>
-  <div class="form-group">
-    <label for="adImageFile">Картинка с устройства</label>
-    <input type="file" id="adImageFile" class="form-input" accept="image/*" />
-  </div>
-  <div class="form-group">
-    <label for="adImageUrl">Или ссылка на картинку</label>
-    <input type="text" id="adImageUrl" class="form-input" placeholder="https://..." />
-  </div>
-  <div class="form-group">
-    <label for="adVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
-    <input type="text" id="adVideoUrl" class="form-input" placeholder="https://..." />
-  </div>
-</div>
+          <!-- Архивы -->
+          <div class="section-fields" data-section="archives">
+            <div class="form-group">
+              <label for="archYear">Год</label>
+              <input type="text" id="archYear" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="archTitle">Заголовок</label>
+              <input type="text" id="archTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="archSummary">Описание</label>
+              <textarea id="archSummary" class="form-input" rows="3"></textarea>
+            </div>
+          </div>
+
+          <!-- Структура: картинка + видео -->
+          <div class="section-fields" data-section="structure">
+            <div class="form-group">
+              <label for="structDept">Подразделение / отдел</label>
+              <input type="text" id="structDept" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="structHead">Руководитель / ФИО</label>
+              <input type="text" id="structHead" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="structRole">Должность / направление</label>
+              <input type="text" id="structRole" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="structSchedule">График / контакты</label>
+              <input type="text" id="structSchedule" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="structImageFile">Картинка с устройства</label>
+              <input type="file" id="structImageFile" class="form-input" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="structImageUrl">Или ссылка на картинку</label>
+              <input type="text" id="structImageUrl" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="structVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
+              <input type="text" id="structVideoUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
+
+          <!-- Контакты: только картинка (без видео) -->
+          <div class="section-fields" data-section="contacts">
+            <div class="form-group">
+              <label for="contactAddress">Адрес</label>
+              <input type="text" id="contactAddress" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="contactPhone">Телефон</label>
+              <input type="text" id="contactPhone" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="contactEmail">E-mail</label>
+              <input type="text" id="contactEmail" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="contactSchedule">График работы</label>
+              <input type="text" id="contactSchedule" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="contactImageFile">Картинка с устройства (например, схема проезда)</label>
+              <input type="file" id="contactImageFile" class="form-input" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="contactImageUrl">Или ссылка на картинку</label>
+              <input type="text" id="contactImageUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
+
+          <!-- Реклама: картинка + видео -->
+          <div class="section-fields" data-section="ads">
+            <div class="form-group">
+              <label for="adSlot">Слот рекламы</label>
+              <select id="adSlot" class="form-input">
+                <option value="0">Реклама 1</option>
+                <option value="1">Реклама 2</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adTitle">Заголовок</label>
+              <input type="text" id="adTitle" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="adText">Текст</label>
+              <textarea id="adText" class="form-input" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="adUrl">Ссылка (необязательно)</label>
+              <input type="text" id="adUrl" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="adImageFile">Картинка с устройства</label>
+              <input type="file" id="adImageFile" class="form-input" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="adImageUrl">Или ссылка на картинку</label>
+              <input type="text" id="adImageUrl" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="adVideoUrl">Ссылка на видео (YouTube / VK / Rutube / .mp4)</label>
+              <input type="text" id="adVideoUrl" class="form-input" placeholder="https://..." />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary w-full">Добавить</button>
+        </form>
+      </div>
 
       <div id="authFormsView">
         <div class="auth-switch mb-16">
