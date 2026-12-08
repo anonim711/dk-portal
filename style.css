@@ -785,3 +785,32 @@ footer {
 .user-profile-bar .btn-ghost {
   margin-top: 0;
 }
+.card-admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ad-admin-actions {
+  align-self: flex-end;
+}
+
+.btn-edit-card {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(61, 153, 24, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-edit-card:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
