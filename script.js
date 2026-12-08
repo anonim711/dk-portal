@@ -1,7 +1,8 @@
 const STORAGE_KEYS = {
   users: 'portal_users_v1',
   session: 'portal_session_v1',
-  customPosts: 'portal_custom_posts_v1'
+  customPosts: 'portal_custom_posts_v1',
+  deletedBase: 'portal_deleted_base_v1'
 };
 
 const tabs = document.querySelectorAll('.nav-tab');
@@ -30,6 +31,19 @@ const sectionFieldBlocks = document.querySelectorAll('.section-fields');
 const sideBannersContainer = document.getElementById('sideBannersContainer');
 const authError = document.getElementById('authError');
 const regError = document.getElementById('regError');
+const submitPostBtn = quickPostForm.querySelector('button[type="submit"]');
+
+let uploadedMediaData = {
+  newsImage: '',
+  posterImage: ''
+};
+
+let editingTarget = null; // { collectionKey, itemId, source, existingItem }
+
+function isAdminUser() {
+  const session = getSession();
+  return Boolean(session && session.role === 'admin');
+}
 
 function escapeHtml(str = '') {
   return String(str)
@@ -37,6 +51,12 @@ function escapeHtml(str = '') {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function isSafeUrl(url = '') {
+  const trimmed = String(url).trim();
+  if (!trimmed || trimmed === '#') return true;
+  return /^(https?:\/\/|data:image\/(jpeg|png|webp|gif);base64,)/i.test(trimmed);
 }
 
 function getUsers() {
@@ -70,6 +90,7 @@ function setSession(user) {
     localStorage.removeItem(STORAGE_KEYS.session);
   }
   updateAuthUI();
+  initPortal();
 }
 
 function getCustomPosts() {
@@ -83,8 +104,291 @@ function getCustomPosts() {
 function saveCustomContent(updater) {
   const current = getCustomPosts();
   const next = updater(current);
-  localStorage.setItem(STORAGE_KEYS.customPosts, JSON.stringify(next));
+  try {
+    localStorage.setItem(STORAGE_KEYS.customPosts, JSON.stringify(next));
+    return true;
+  } catch (_) {
+    alert('Не хватило места в памяти браузера. Попробуй картинку поменьше или вставь ссылку на фото/видео.');
+    return false;
+  }
 }
+
+function getDeletedBase() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.deletedBase) || '{}');
+  } catch (_) {
+    return {};
+  }
+}
+
+function markBaseItemDeleted(collectionKey, itemId) {
+  const current = getDeletedBase();
+  const set = new Set(current[collectionKey] || []);
+  set.add(String(itemId));
+  current[collectionKey] = [...set];
+  localStorage.setItem(STORAGE_KEYS.deletedBase, JSON.stringify(current));
+}
+
+function getMergedList(collectionKey, getId) {
+  const custom = getCustomPosts();
+  const deletedSet = new Set((getDeletedBase()[collectionKey] || []).map(String));
+  const customItems = (custom[collectionKey] || []).map((item, idx) => ({
+    ...item,
+    _id: item._id || `custom_${collectionKey}_${idx}_${Date.now()}`,
+    _source: 'custom'
+  }));
+  const baseItems = (SITE_DATA[collectionKey] || [])
+    .map((item, idx) => ({
+      ...item,
+      _id: String(getId ? getId(item, idx) : `base_${collectionKey}_${idx}`),
+      _source: 'base'
+    }))
+    .filter((item) => !deletedSet.has(item._id));
+
+  return [...customItems, ...baseItems];
+}
+
+function deleteItem(collectionKey, itemId, source) {
+  if (!isAdminUser()) return;
+  if (source === 'custom') {
+    saveCustomContent((d) => ({
+      ...d,
+      [collectionKey]: (d[collectionKey] || []).filter((it, idx) => String(it._id || idx) !== String(itemId))
+    }));
+  } else {
+    markBaseItemDeleted(collectionKey, itemId);
+  }
+  initPortal();
+}
+
+function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function bindImageFileInput(inputId, stateKey) {
+  const fileEl = document.getElementById(inputId);
+  if (!fileEl) return;
+  fileEl.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) {
+      uploadedMediaData[stateKey] = '';
+      return;
+    }
+    try {
+      uploadedMediaData[stateKey] = await compressImageFile(file);
+    } catch (_) {
+      uploadedMediaData[stateKey] = '';
+      alert('Не удалось обработать изображение');
+    }
+  });
+}
+
+bindImageFileInput('newsImageFile', 'newsImage');
+bindImageFileInput('posterImageFile', 'posterImage');
+
+function renderVideoEmbed(rawUrl = '') {
+  const url = String(rawUrl).trim();
+  if (!url || !isSafeUrl(url)) return '';
+
+  const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if (ytMatch) {
+    return `
+      <div class="media-video-wrap">
+        <iframe src="https://www.youtube.com/embed/${escapeHtml(ytMatch[1])}" title="Видео" loading="lazy" allowfullscreen></iframe>
+      </div>
+    `;
+  }
+
+  const vkMatch = url.match(/(?:vk\.com|vkvideo\.ru)\/video(-?\d+)_(\d+)/);
+  if (vkMatch) {
+    return `
+      <div class="media-video-wrap">
+        <iframe src="https://vk.com/video_ext.php?oid=${escapeHtml(vkMatch[1])}&id=${escapeHtml(vkMatch[2])}&hd=2" title="VK Видео" loading="lazy" allowfullscreen></iframe>
+      </div>
+    `;
+  }
+
+  const rtMatch = url.match(/rutube\.ru\/video\/([a-zA-Z0-9]+)/);
+  if (rtMatch) {
+    return `
+      <div class="media-video-wrap">
+        <iframe src="https://rutube.ru/play/embed/${escapeHtml(rtMatch[1])}" title="Rutube видео" loading="lazy" allowfullscreen></iframe>
+      </div>
+    `;
+  }
+
+  if (/\.(mp4|webm)(\?.*)?$/i.test(url)) {
+    return `
+      <div class="media-video-wrap">
+        <video controls preload="metadata" src="${escapeHtml(url)}"></video>
+      </div>
+    `;
+  }
+
+  return `<p class="card-text mt-6"><a href="${escapeHtml(url)}" target="_blank" rel="noopener">Смотреть видео по ссылке ↗</a></p>`;
+}
+
+function renderCardMedia(item) {
+  const imgSrc = item.image && isSafeUrl(item.image) ? item.image.trim() : '';
+  const imgHtml = imgSrc
+    ? `<img class="card-media-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title || '')}" loading="lazy" />`
+    : '';
+  const videoHtml = item.video ? renderVideoEmbed(item.video) : '';
+  return imgHtml + videoHtml;
+}
+
+function renderAdminCardControls(collectionKey, item) {
+  if (!isAdminUser()) return '';
+  return `
+    <div class="card-admin-actions">
+      <button
+        type="button"
+        class="btn-edit-card"
+        data-edit-col="${escapeHtml(collectionKey)}"
+        data-edit-id="${escapeHtml(item._id)}"
+        data-edit-src="${escapeHtml(item._source)}"
+        title="Изменить"
+      >Изменить</button>
+      <button
+        type="button"
+        class="btn-delete-card"
+        data-del-col="${escapeHtml(collectionKey)}"
+        data-del-id="${escapeHtml(item._id)}"
+        data-del-src="${escapeHtml(item._source)}"
+        title="Удалить"
+      >Удалить</button>
+    </div>
+  `;
+}
+
+function resetEditMode() {
+  editingTarget = null;
+  uploadedMediaData = { newsImage: '', posterImage: '' };
+  postSectionSelect.disabled = false;
+  if (submitPostBtn) submitPostBtn.textContent = 'Добавить';
+}
+
+function startEditItem(collectionKey, itemId, source) {
+  if (!isAdminUser()) return;
+  const list = getMergedList(collectionKey, (_, idx) => `base_${collectionKey}_${idx}`);
+  const item = list.find((it) => String(it._id) === String(itemId));
+  if (!item) return;
+
+  resetEditMode();
+  quickPostForm.reset();
+
+  editingTarget = {
+    collectionKey,
+    itemId: String(itemId),
+    source,
+    existingItem: item
+  };
+
+  postSectionSelect.value = collectionKey;
+  postSectionSelect.disabled = true;
+  syncSectionFields();
+  if (submitPostBtn) submitPostBtn.textContent = 'Сохранить';
+
+  if (collectionKey === 'news') {
+    document.getElementById('newsTitle').value = item.title || '';
+    document.getElementById('newsText').value = item.text || '';
+    const imgUrlInput = document.getElementById('newsImageUrl');
+    const vidUrlInput = document.getElementById('newsVideoUrl');
+    if (imgUrlInput) imgUrlInput.value = item.image || '';
+    if (vidUrlInput) vidUrlInput.value = item.video || '';
+  } else if (collectionKey === 'posters') {
+    document.getElementById('posterTitle').value = item.title || '';
+    const meta = [item.date, item.time, item.age].filter(Boolean).join(' · ');
+    document.getElementById('posterMeta').value = meta;
+    document.getElementById('posterDesc').value = item.description || '';
+    const imgUrlInput = document.getElementById('posterImageUrl');
+    const vidUrlInput = document.getElementById('posterVideoUrl');
+    if (imgUrlInput) imgUrlInput.value = item.image || '';
+    if (vidUrlInput) vidUrlInput.value = item.video || '';
+  } else if (collectionKey === 'documents') {
+    document.getElementById('docTitle').value = item.title || '';
+    const meta = [item.format, item.size, item.date].filter(Boolean).join(' · ');
+    document.getElementById('docMeta').value = meta;
+    document.getElementById('docUrl').value = item.url || '';
+  } else if (collectionKey === 'archives') {
+    document.getElementById('archYear').value = item.year || '';
+    document.getElementById('archTitle').value = item.title || '';
+    document.getElementById('archSummary').value = item.summary || '';
+  } else if (collectionKey === 'structure') {
+    document.getElementById('structDept').value = item.department || '';
+    document.getElementById('structHead').value = item.head || '';
+    document.getElementById('structRole').value = item.role || '';
+    document.getElementById('structSchedule').value = item.schedule || '';
+  }
+
+  openAuthModal(true);
+}
+
+function startEditAdSlot(slotIndex) {
+  if (!isAdminUser()) return;
+  const custom = getCustomPosts();
+  const ads = custom.ads || SITE_DATA.ads || [];
+  const item = ads[slotIndex] || {};
+
+  resetEditMode();
+  quickPostForm.reset();
+
+  editingTarget = {
+    collectionKey: 'ads',
+    itemId: String(slotIndex),
+    source: 'custom',
+    existingItem: item
+  };
+
+  postSectionSelect.value = 'ads';
+  postSectionSelect.disabled = true;
+  syncSectionFields();
+  if (submitPostBtn) submitPostBtn.textContent = 'Сохранить';
+
+  document.getElementById('adSlot').value = String(slotIndex);
+  document.getElementById('adTitle').value = item.title || '';
+  document.getElementById('adText').value = item.text || '';
+  document.getElementById('adUrl').value = item.url || '';
+
+  openAuthModal(true);
+}
+
+document.addEventListener('click', (e) => {
+  const editBtn = e.target.closest('.btn-edit-card');
+  if (editBtn) {
+    const col = editBtn.dataset.editCol;
+    const id = editBtn.dataset.editId;
+    const src = editBtn.dataset.editSrc;
+    if (col && id) startEditItem(col, id, src);
+    return;
+  }
+
+  const delBtn = e.target.closest('.btn-delete-card');
+  if (delBtn && delBtn.dataset.delCol) {
+    const col = delBtn.dataset.delCol;
+    const id = delBtn.dataset.delId;
+    const src = delBtn.dataset.delSrc;
+    if (col && id) deleteItem(col, id, src);
+  }
+});
 
 function syncSectionFields() {
   const selected = postSectionSelect.value;
@@ -129,7 +433,12 @@ function updateAuthUI() {
   }
 }
 
-function openAuthModal() {
+function openAuthModal(keepEditState = false) {
+  if (!keepEditState) {
+    resetEditMode();
+    quickPostForm.reset();
+    syncSectionFields();
+  }
   authError.textContent = '';
   regError.textContent = '';
   updateAuthUI();
@@ -138,11 +447,12 @@ function openAuthModal() {
 }
 
 function closeAuthModal() {
+  resetEditMode();
   authModal.classList.remove('open');
   authModal.setAttribute('aria-hidden', 'true');
 }
 
-authOpenBtn.addEventListener('click', openAuthModal);
+authOpenBtn.addEventListener('click', () => openAuthModal(false));
 authCloseBtn.addEventListener('click', closeAuthModal);
 
 authModal.addEventListener('click', (e) => {
@@ -206,23 +516,65 @@ logoutBtn.addEventListener('click', () => {
   setSession(null);
 });
 
+function upsertCollectionItem(collectionKey, newItemData, targetTab) {
+  const isEditing = editingTarget && editingTarget.collectionKey === collectionKey;
+  if (isEditing) {
+    const { itemId, source, existingItem } = editingTarget;
+    const updatedObj = {
+      ...existingItem,
+      ...newItemData,
+      _id: source === 'custom' ? itemId : `edited_${collectionKey}_${Date.now()}`
+    };
+    delete updatedObj._source;
+
+    if (source === 'base') {
+      markBaseItemDeleted(collectionKey, itemId);
+      const ok = saveCustomContent((d) => ({
+        ...d,
+        [collectionKey]: [updatedObj, ...(d[collectionKey] || [])]
+      }));
+      if (ok && targetTab) switchTab(targetTab);
+      return ok;
+    }
+
+    const ok = saveCustomContent((d) => ({
+      ...d,
+      [collectionKey]: (d[collectionKey] || []).map((it, idx) =>
+        String(it._id || idx) === String(itemId) ? updatedObj : it
+      )
+    }));
+    if (ok && targetTab) switchTab(targetTab);
+    return ok;
+  }
+
+  const ok = saveCustomContent((d) => ({
+    ...d,
+    [collectionKey]: [
+      { _id: `${collectionKey[0]}_${Date.now()}`, ...newItemData },
+      ...(d[collectionKey] || [])
+    ]
+  }));
+  if (ok && targetTab) switchTab(targetTab);
+  return ok;
+}
+
 quickPostForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const session = getSession();
-  if (!session || session.role !== 'admin') return;
+  if (!isAdminUser()) return;
 
   const section = postSectionSelect.value;
   const today = new Date().toLocaleDateString('ru-RU');
+  let saved = true;
 
   if (section === 'news') {
     const title = document.getElementById('newsTitle').value.trim();
     const text = document.getElementById('newsText').value.trim();
+    const imgUrl = document.getElementById('newsImageUrl')?.value.trim() || '';
+    const image = uploadedMediaData.newsImage || imgUrl;
+    const video = document.getElementById('newsVideoUrl')?.value.trim() || '';
     if (!title || !text) return;
-    saveCustomContent((d) => ({
-      ...d,
-      news: [{ title, date: today, text }, ...(d.news || [])]
-    }));
-    switchTab('home');
+    const dateVal = editingTarget?.existingItem?.date || today;
+    saved = upsertCollectionItem('news', { title, date: dateVal, text, image, video }, 'home');
   } else if (section === 'about') {
     const summary = document.getElementById('aboutSummary').value.trim();
     const highlights = document
@@ -231,52 +583,47 @@ quickPostForm.addEventListener('submit', (e) => {
       .map((s) => s.trim())
       .filter(Boolean);
     if (!summary) return;
-    saveCustomContent((d) => ({
+    saved = saveCustomContent((d) => ({
       ...d,
       about: { summary, highlights }
     }));
-    switchTab('about');
+    if (saved) switchTab('about');
   } else if (section === 'posters') {
     const title = document.getElementById('posterTitle').value.trim();
     const meta = document.getElementById('posterMeta').value.trim();
     const description = document.getElementById('posterDesc').value.trim();
+    const imgUrl = document.getElementById('posterImageUrl')?.value.trim() || '';
+    const image = uploadedMediaData.posterImage || imgUrl;
+    const video = document.getElementById('posterVideoUrl')?.value.trim() || '';
     if (!title || !description) return;
-    saveCustomContent((d) => ({
-      ...d,
-      posters: [{ title, date: meta || today, description }, ...(d.posters || [])]
-    }));
-    switchTab('poster');
+    saved = upsertCollectionItem(
+      'posters',
+      { title, date: meta || today, time: '', age: '', description, image, video },
+      'poster'
+    );
   } else if (section === 'documents') {
     const title = document.getElementById('docTitle').value.trim();
     const meta = document.getElementById('docMeta').value.trim();
     const url = document.getElementById('docUrl').value.trim() || '#';
     if (!title) return;
-    saveCustomContent((d) => ({
-      ...d,
-      documents: [{ title, date: meta, url }, ...(d.documents || [])]
-    }));
-    switchTab('documents');
+    saved = upsertCollectionItem(
+      'documents',
+      { title, date: meta, format: '', size: '', url },
+      'documents'
+    );
   } else if (section === 'archives') {
     const year = document.getElementById('archYear').value.trim();
     const title = document.getElementById('archTitle').value.trim();
     const summary = document.getElementById('archSummary').value.trim();
     if (!title) return;
-    saveCustomContent((d) => ({
-      ...d,
-      archives: [{ year, title, summary }, ...(d.archives || [])]
-    }));
-    switchTab('archives');
+    saved = upsertCollectionItem('archives', { year, title, summary }, 'archives');
   } else if (section === 'structure') {
     const department = document.getElementById('structDept').value.trim();
     const head = document.getElementById('structHead').value.trim();
     const role = document.getElementById('structRole').value.trim();
     const schedule = document.getElementById('structSchedule').value.trim();
     if (!head) return;
-    saveCustomContent((d) => ({
-      ...d,
-      structure: [{ department, head, role, schedule }, ...(d.structure || [])]
-    }));
-    switchTab('structure');
+    saved = upsertCollectionItem('structure', { department, head, role, schedule }, 'structure');
   } else if (section === 'contacts') {
     const prev = getCustomPosts().contacts || {};
     const contacts = {
@@ -285,21 +632,23 @@ quickPostForm.addEventListener('submit', (e) => {
       email: document.getElementById('contactEmail').value.trim() || prev.email || '',
       schedule: document.getElementById('contactSchedule').value.trim() || prev.schedule || ''
     };
-    saveCustomContent((d) => ({ ...d, contacts }));
-    switchTab('contacts');
+    saved = saveCustomContent((d) => ({ ...d, contacts }));
+    if (saved) switchTab('contacts');
   } else if (section === 'ads') {
     const idx = Number(document.getElementById('adSlot').value) === 1 ? 1 : 0;
     const title = document.getElementById('adTitle').value.trim();
     const text = document.getElementById('adText').value.trim();
     const url = document.getElementById('adUrl').value.trim();
     if (!title && !text) return;
-    saveCustomContent((d) => {
+    saved = saveCustomContent((d) => {
       const ads = Array.isArray(d.ads) ? [...d.ads] : [{}, {}];
       ads[idx] = { title, text, url };
       return { ...d, ads };
     });
   }
 
+  if (!saved) return;
+  resetEditMode();
   quickPostForm.reset();
   syncSectionFields();
   initPortal();
@@ -309,16 +658,27 @@ quickPostForm.addEventListener('submit', (e) => {
 function renderSideBanners(customAds = []) {
   if (!sideBannersContainer) return;
   const defaults = [
-    { tag: 'Реклама 1'},
-    { tag: 'Реклама 2'}
+    { tag: 'Реклама 1' },
+    { tag: 'Реклама 2' }
   ];
 
   sideBannersContainer.innerHTML = defaults.map((def, i) => {
     const item = customAds[i] || {};
-    const title = item.title || def.title;
-    const text = item.text || def.text;
-    const hasUrl = Boolean(item.url && item.url.trim());
+    const title = item.title || def.title || '';
+    const text = item.text || def.text || '';
+    const hasUrl = Boolean(item.url && item.url.trim() && isSafeUrl(item.url.trim()));
+    const adminControls = isAdminUser()
+      ? `
+        <div class="card-admin-actions ad-admin-actions">
+          <button type="button" class="btn-edit-card ad-del-btn" data-edit-ad="${i}">Изменить</button>
+          ${(item.title || item.text || item.url)
+            ? `<button type="button" class="btn-delete-card ad-del-btn" data-del-ad="${i}">Удалить</button>`
+            : ''}
+        </div>
+      `
+      : '';
     const content = `
+      ${adminControls}
       <span class="ad-slot-tag">${escapeHtml(def.tag)}</span>
       <div class="ad-slot-title">${escapeHtml(title)}</div>
       <p class="ad-slot-text">${escapeHtml(text)}</p>
@@ -328,6 +688,29 @@ function renderSideBanners(customAds = []) {
     }
     return `<div class="ad-slot">${content}</div>`;
   }).join('');
+
+  sideBannersContainer.querySelectorAll('[data-edit-ad]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      startEditAdSlot(Number(btn.dataset.editAd));
+    });
+  });
+
+  sideBannersContainer.querySelectorAll('[data-del-ad]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!isAdminUser()) return;
+      const idx = Number(btn.dataset.delAd);
+      saveCustomContent((d) => {
+        const ads = Array.isArray(d.ads) ? [...d.ads] : [{}, {}];
+        ads[idx] = {};
+        return { ...d, ads };
+      });
+      initPortal();
+    });
+  });
 }
 
 function switchTab(tabId) {
@@ -405,11 +788,11 @@ function initPortal() {
   const custom = getCustomPosts();
   renderSideBanners(custom.ads || SITE_DATA.ads || []);
 
-  const newsList = [...(custom.news || []), ...(SITE_DATA.news || [])];
-  const postersList = [...(custom.posters || []), ...(SITE_DATA.posters || [])];
-  const docsList = [...(custom.documents || []), ...(SITE_DATA.documents || [])];
-  const archivesList = [...(custom.archives || []), ...(SITE_DATA.archives || [])];
-  const structureList = [...(custom.structure || []), ...(SITE_DATA.structure || [])];
+  const newsList = getMergedList('news', (_, idx) => `base_news_${idx}`);
+  const postersList = getMergedList('posters', (_, idx) => `base_posters_${idx}`);
+  const docsList = getMergedList('documents', (_, idx) => `base_documents_${idx}`);
+  const archivesList = getMergedList('archives', (_, idx) => `base_archives_${idx}`);
+  const structureList = getMergedList('structure', (_, idx) => `base_structure_${idx}`);
   const aboutData = custom.about || SITE_DATA.about;
   const c = { ...(SITE_DATA.contacts || {}), ...(custom.contacts || {}) };
 
@@ -422,9 +805,13 @@ function initPortal() {
       <div class="grid-2">
         ${newsList.map((item) => `
           <div class="smart-card">
-            ${item.date ? `<span class="badge">${escapeHtml(item.date)}</span>` : ''}
+            <div class="card-top-row">
+              ${item.date ? `<span class="badge">${escapeHtml(item.date)}</span>` : '<span></span>'}
+              ${renderAdminCardControls('news', item)}
+            </div>
             <h4 class="card-title">${escapeHtml(item.title)}</h4>
             <p class="card-text">${escapeHtml(item.text)}</p>
+            ${renderCardMedia(item)}
           </div>
         `).join('')}
       </div>
@@ -458,9 +845,13 @@ function initPortal() {
           const meta = [ev.date, ev.time, ev.age].filter(Boolean).map(escapeHtml).join(' · ');
           return `
             <div class="smart-card">
-              ${meta ? `<span class="badge">${meta}</span>` : ''}
+              <div class="card-top-row">
+                ${meta ? `<span class="badge">${meta}</span>` : '<span></span>'}
+                ${renderAdminCardControls('posters', ev)}
+              </div>
               <h3 class="card-title">${escapeHtml(ev.title)}</h3>
               <p class="card-text">${escapeHtml(ev.description)}</p>
+              ${renderCardMedia(ev)}
             </div>
           `;
         }).join('')}
@@ -476,13 +867,17 @@ function initPortal() {
       <div class="grid-2">
         ${docsList.map((doc) => {
           const meta = [doc.format, doc.size, doc.date].filter(Boolean).map(escapeHtml).join(' · ');
+          const safeUrl = isSafeUrl(doc.url) ? (doc.url || '#') : '#';
           return `
             <div class="smart-card doc-row">
               <div>
                 <h3 class="card-title">${escapeHtml(doc.title)}</h3>
                 ${meta ? `<p class="card-text">${meta}</p>` : ''}
               </div>
-              <a class="btn-ghost" href="${escapeHtml(doc.url || '#')}" target="_blank" rel="noopener">Открыть</a>
+              <div class="doc-actions">
+                <a class="btn-ghost" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Открыть</a>
+                ${renderAdminCardControls('documents', doc)}
+              </div>
             </div>
           `;
         }).join('')}
@@ -498,8 +893,11 @@ function initPortal() {
       <div class="grid-2">
         ${archivesList.map((arch) => `
           <div class="smart-card">
+            <div class="card-top-row">
+              ${arch.year ? `<span class="badge">${escapeHtml(arch.year)}</span>` : '<span></span>'}
+              ${renderAdminCardControls('archives', arch)}
+            </div>
             <div class="archive-item">
-              ${arch.year ? `<span class="badge">${escapeHtml(arch.year)}</span>` : ''}
               <h3 class="card-title">${escapeHtml(arch.title)}</h3>
               <p class="card-text">${escapeHtml(arch.summary)}</p>
             </div>
@@ -517,7 +915,10 @@ function initPortal() {
       <div class="grid-2">
         ${structureList.map((unit) => `
           <div class="smart-card">
-            ${unit.department ? `<span class="badge">${escapeHtml(unit.department)}</span>` : ''}
+            <div class="card-top-row">
+              ${unit.department ? `<span class="badge">${escapeHtml(unit.department)}</span>` : '<span></span>'}
+              ${renderAdminCardControls('structure', unit)}
+            </div>
             <h3 class="card-title">${escapeHtml(unit.head || '')}</h3>
             <p class="card-text">${escapeHtml(unit.role || '')}</p>
             ${unit.schedule ? `<p class="card-text mt-6">${escapeHtml(unit.schedule)}</p>` : ''}
